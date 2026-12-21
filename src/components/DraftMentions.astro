@@ -1,0 +1,21 @@
+---
+interface Props {
+  links?: { title: string; href: string }[];
+}
+const { links } = Astro.props;
+---
+
+{
+  links?.length && (
+    <details class="release-details" data-pagefind-ignore="all">
+      <summary>Упоминания на сайте ({links.length})</summary>
+      <ul>
+        {links.map(({ title, href }) => (
+          <li>
+            <a href={href}>{title}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
