@@ -24,26 +24,39 @@ export function rehypeActAnchors() {
   return (tree, file) => {
     if (!file.path?.replaceAll('\\', '/').includes('/content/monitoring/')) return;
     const seen = new Set();
+    function addAnchor(link, target = link) {
+      const href = link.properties?.href;
+      if (link.tagName !== 'a' || !/^https?:\/\//i.test(href)) return false;
+      const id = actAnchor(href);
+      if (!id || seen.has(id)) return false;
+      seen.add(id);
+      target.children.unshift({
+        type: 'element',
+        tagName: 'span',
+        properties: { id, className: ['act-anchor'] },
+        children: [],
+      });
+      return true;
+    }
+    // Первый проход сохраняет прежнее распределение якорей по абзацам и заголовкам.
     let heading;
     for (const node of tree.children) {
       if (node.type !== 'element') continue;
       if (/^h[1-6]$/.test(node.tagName)) heading = node.tagName === 'h3' ? node : undefined;
       if (node.tagName !== 'p') continue;
       for (const link of node.children) {
-        const href = link.properties?.href;
-        if (link.tagName !== 'a' || !/^https?:\/\//i.test(href)) continue;
-        const id = actAnchor(href);
-        if (!id || seen.has(id)) continue;
-        seen.add(id);
-        const target = heading ?? link;
-        target.children.unshift({
-          type: 'element',
-          tagName: 'span',
-          properties: { id, className: ['act-anchor'] },
-          children: [],
-        });
-        heading = undefined;
+        if (addAnchor(link, heading ?? link)) heading = undefined;
       }
     }
+    // Второй проход: ссылки в пунктах списков (на них ведёт страница «Ожидают вступления»).
+    function visit(node, inItem = false) {
+      if (/^h[1-6]$/.test(node.tagName ?? '')) return;
+      if (inItem && node.tagName === 'a') {
+        addAnchor(node);
+        return;
+      }
+      for (const child of node.children ?? []) visit(child, inItem || node.tagName === 'li');
+    }
+    visit(tree);
   };
 }
