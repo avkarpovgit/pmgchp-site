@@ -1364,3 +1364,37 @@ main {
   /* h1 убран: --fs-h1 clamp() уже сжимает заголовок до 1.7rem на узких экранах */
   main { padding: 2rem 0 3rem; }
 }
+
+/* Ссылки на разделы и отдельные акты */
+.prose :is(h2, h3, h4), .act-anchor, .archive-target { scroll-margin-top: var(--space-6); }
+a.permalink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  width: var(--space-6);
+  height: var(--space-6);
+  margin-left: var(--space-1);
+  color: var(--text-muted);
+  border: none;
+}
+a.permalink:hover, a.permalink:focus-visible { color: var(--accent-dark); }
+.markdown-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--fs-sm);
+}
+#copy-status:not(:empty) {
+  position: fixed;
+  bottom: var(--space-6);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: var(--text);
+  color: var(--bg);
+  padding: var(--space-2) var(--space-4);
+  font: var(--fs-sm)/var(--lh-body) var(--font-body);
+  border-radius: var(--radius-sm);
+}
+.archive-target:not(:target) { display: none; }

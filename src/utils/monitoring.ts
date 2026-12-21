@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { actAnchor } from './act-anchors.mjs';
 import releases from '../data/monitoring.json';
 
 /** «23 - 28 марта 2026 г» → «23 — 28 марта 2026» */
@@ -30,6 +31,7 @@ export type PendingAct = {
   iso: string;
   period: string;
   slug: string;
+  anchor: string | null;
 };
 
 const MONTHS_RU = [
@@ -84,6 +86,7 @@ export async function getPendingActs(): Promise<PendingAct[]> {
           iso,
           period: cleanPeriod(p.data.period),
           slug: p.id,
+          anchor: actAnchor(url),
         });
       }
     }

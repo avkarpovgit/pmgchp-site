@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 import Callout from '../../components/Callout.astro';
+import DraftMentions from '../../components/DraftMentions.astro';
+import { draftBacklinks } from '../../utils/publications';
 import { actMeta } from '../../utils/drafts';
 
 const draftEntries = (await getCollection('drafts', ({ data }) => !data.hidden && !data.archived))
@@ -11,7 +13,8 @@ const drafts = await Promise.all(
 );
 
 // Архив: принятые законы и проекты, утратившие актуальность (отдельная страница).
-const archivedCount = (await getCollection('drafts', ({ data }) => !data.hidden && data.archived)).length;
+const archived = await getCollection('drafts', ({ data }) => !data.hidden && data.archived);
+const archivedCount = archived.length;
 
 // Номер проекта подзаконного акта на regulation.gov.ru (из ссылки source) — по аналогии с номером законопроекта
 function regNum(source?: string): string | null {
@@ -63,6 +66,7 @@ const numById = new Map(
   summaryTopics.flatMap((t) => byTopic.get(t)!).map((d, i) => [d.id, i + 1]),
 );
 
+const mentions = await draftBacklinks();
 const formatDate = (d: Date) =>
   d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
@@ -113,6 +117,11 @@ const formatDate = (d: Date) =>
 
   {archivedCount > 0 && (
     <div class="drafts-archive">
+      {archived.map(({ id, data }) => (
+        <p class="archive-target" data-pagefind-ignore id={id}>
+          <a href={`/monitoring/drafts/archive/#${id}`}>{data.title} →</a>
+        </p>
+      ))}
       <a class="drafts-archive-link" href="/monitoring/drafts/archive">Архив ({archivedCount})&nbsp;→</a>
       <span class="drafts-archive-note">Принятые акты и проекты, утратившие актуальность.</span>
     </div>
@@ -151,6 +160,7 @@ const formatDate = (d: Date) =>
             <summary>Описание</summary>
             <div class="draft-body"><d.Content /></div>
           </details>
+          <DraftMentions links={mentions.get(d.id)} />
           {d.data.stages && d.data.stages.length > 0 && (
             <details class="release-details draft-history">
               <summary>История прохождения ({d.data.stages.length})</summary>
@@ -171,4 +181,14 @@ const formatDate = (d: Date) =>
   )}
 
   <p style="margin-top: 3rem;"><a href="/monitoring/">← Назад к мониторингу</a></p>
+  <script>
+    // Старые ссылки из новостей и Telegram содержат только фрагмент.
+    function followArchiveLink() {
+      const target = document.getElementById(location.hash.slice(1));
+      const link = target?.matches('.archive-target') && target.querySelector('a');
+      if (link) location.replace(link.href);
+    }
+    followArchiveLink();
+    window.addEventListener('hashchange', followArchiveLink);
+  </script>
 </Base>

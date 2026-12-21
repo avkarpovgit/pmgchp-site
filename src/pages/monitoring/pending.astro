@@ -51,7 +51,7 @@ for (const a of pending) {
             </div>
             <div class="cal-body">
               <a class="cal-title" href={r.url} target="_blank" rel="noopener">{r.title}</a>
-              <span class="cal-src">из выпуска <a href={`/monitoring/${r.slug}/`}>{r.period}</a> <span class="days-left" data-iso={r.iso}></span></span>
+              <span class="cal-src">из выпуска <a href={`/monitoring/${r.slug}/${r.anchor ? '#' + r.anchor : ''}`}>{r.period}</a> <span class="days-left" data-iso={r.iso}></span></span>
             </div>
           </div>
         )
