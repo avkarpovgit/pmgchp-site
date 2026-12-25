@@ -153,6 +153,7 @@
 
 ## Новости
 
+- [Дайджест недели: 19–25 декабря 2026](https://pmgchp.ru/markdown/news/2026-12-25.md)
 - [Дайджест недели: 12–18 декабря 2026](https://pmgchp.ru/markdown/news/2026-12-18.md)
 - [Дайджест недели: 5–11 декабря 2026](https://pmgchp.ru/markdown/news/2026-12-11.md)
 - [Дайджест недели: 28 ноября – 4 декабря 2026 г.](https://pmgchp.ru/markdown/news/2026-12-04.md)
